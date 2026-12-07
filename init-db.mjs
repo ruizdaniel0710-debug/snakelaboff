@@ -278,6 +278,109 @@ try {
   // column already exists
 }
 
+// Ensure additional catalog products exist (idempotent by unique slug)
+const extraCatalogProducts = [
+  {
+    name: "Soporte de Auriculares Calavera",
+    slug: "soporte-auriculares-calavera",
+    description: "Soporte para auriculares con diseño de calavera. Ideal para darle un toque único a tu setup gamer.",
+    price: 45000,
+    compare_price: null,
+    category: "Setup Gamer & Accesorios",
+    images: ["/seed-images/mock-soporte-auriculares-calavera.png"],
+    colors: ["#ffffff", "#e53935", "#00bcd4", "#4caf50"],
+    sizes: ["Único"],
+    materials: ["PLA"],
+    production_days: 3,
+  },
+  {
+    name: "Mouse Bungee Gamer Pro",
+    slug: "mouse-bungee-gamer-pro",
+    description: "Soporte para cable de mouse que elimina la fricción y mejora tu precisión en juegos competitivos.",
+    price: 25000,
+    compare_price: null,
+    category: "Setup Gamer & Accesorios",
+    images: ["/seed-images/mock-mouse-bungee-gamer-pro.png"],
+    colors: ["#000000", "#e53935", "#1565c0"],
+    sizes: ["Único"],
+    materials: ["PLA"],
+    production_days: 3,
+  },
+  {
+    name: "Flexi Dragon Articulado",
+    slug: "flexi-dragon-articulado",
+    description: "Dragón hiperrealista impreso en una sola pieza con articulaciones móviles. Perfecto para coleccionistas.",
+    price: 85000,
+    compare_price: null,
+    category: "Coleccionables & Figuras",
+    images: ["/seed-images/mock-flexi-dragon-articulado.png"],
+    colors: ["#c4a35a", "#808080", "#1a1a2e", "#ff5f57"],
+    sizes: ["Único"],
+    materials: ["PLA"],
+    production_days: 3,
+  },
+  {
+    name: "Soporte Anti-Sag GPU",
+    slug: "soporte-anti-sag-gpu",
+    description: "Soporte ajustable para tarjetas gráficas pesadas. Evita que tu GPU se doble con el tiempo.",
+    price: 15000,
+    compare_price: null,
+    category: "Setup Gamer & Accesorios",
+    images: ["/seed-images/mock-soporte-anti-sag-gpu.png"],
+    colors: ["#000000", "#ffffff", "#ff9800"],
+    sizes: ["Único"],
+    materials: ["PLA"],
+    production_days: 3,
+  },
+  {
+    name: "Columnas organizadoras de Cartuchos Switch",
+    slug: "columnas-cartuchos-switch",
+    description: "Organizador modular en forma de columnas dóricas para tus juegos físicos de Nintendo Switch.",
+    price: 35000,
+    compare_price: null,
+    category: "Setup Gamer & Accesorios",
+    images: ["/seed-images/mock-columnas-cartuchos-switch.png"],
+    colors: ["#fdd835", "#ffffff", "#e53935"],
+    sizes: ["Único"],
+    materials: ["PLA"],
+    production_days: 3,
+  },
+  {
+    name: "Soporte para Vinos",
+    slug: "soporte-para-vinos",
+    description: "Elegante y original soporte para botellas de vino impreso en 3D. Diseños con geometrías modernas que sostienen la botella en equilibrio o de forma creativa, ideales para decorar cocinas, comedores o regalar.",
+    price: 65000,
+    compare_price: 80000,
+    category: "Deco Hogar & Jardín",
+    images: ["/uploads/images/custom.jpg"],
+    colors: ["#000000", "#c4a35a", "#ffffff"],
+    sizes: ["Estándar"],
+    materials: ["PLA"],
+    production_days: 4,
+  },
+];
+
+for (const p of extraCatalogProducts) {
+  db.run(
+    `INSERT OR IGNORE INTO products (name, slug, description, price, compare_price, category_id, sizes, colors, materials, images, stock, production_days)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      p.name,
+      p.slug,
+      p.description,
+      p.price,
+      p.compare_price,
+      newCatIds[p.category] || null,
+      JSON.stringify(p.sizes),
+      JSON.stringify(p.colors),
+      JSON.stringify(p.materials),
+      JSON.stringify(p.images),
+      99,
+      p.production_days,
+    ]
+  );
+}
+
 const migratedData = db.export();
 fs.writeFileSync(dbPath, Buffer.from(migratedData));
 
