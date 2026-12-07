@@ -304,6 +304,7 @@ function CheckoutModal() {
   const [selectedPayment, setSelectedPayment] = useState("transferencia");
   const [step, setStep] = useState<"form" | "success">("form");
   const [orderCode, setOrderCode] = useState("");
+  const [wompiUrl, setWompiUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedDept, setSelectedDept] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -357,6 +358,7 @@ function CheckoutModal() {
       });
       
       setOrderCode(response.orderCode);
+      setWompiUrl(response.wompiCheckoutUrl ?? null);
       setStep("success");
     } catch (err) {
       console.error(err);
@@ -527,9 +529,13 @@ function CheckoutModal() {
             {selectedPayment === "wompi" ? (
               <div className="mt-6 p-4 border border-primary/20 bg-primary/5 rounded-lg text-left">
                 <p className="text-sm font-semibold mb-2">Paso final: Realizar el pago</p>
-                <p className="text-xs text-muted-foreground mb-4">Serás redirigido a Wompi para pagar de forma segura con Nequi, PSE o Tarjeta. ¡Pon el valor exacto de tu compra!</p>
+                <p className="text-xs text-muted-foreground mb-4">
+                  {wompiUrl
+                    ? "Serás redirigido a Wompi con el monto exacto y la referencia de tu pedido ya cargados."
+                    : "Serás redirigido a Wompi para pagar de forma segura con Nequi, PSE o Tarjeta. ¡Pon el valor exacto de tu compra!"}
+                </p>
                 <Button asChild size="lg" className="w-full animate-pulse shadow-[0_0_15px_rgba(var(--primary),0.5)]">
-                  <a href="https://checkout.wompi.co/l/VPOS_6miq11" target="_blank" rel="noopener noreferrer">
+                  <a href={wompiUrl || "https://checkout.wompi.co/l/VPOS_6miq11"} target="_blank" rel="noopener noreferrer">
                     Pagar {formatPrice(subtotal)} en Wompi
                   </a>
                 </Button>

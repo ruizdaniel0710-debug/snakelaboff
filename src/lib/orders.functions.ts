@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { dbRun, dbAll, dbGet, dbLastId } from "./db";
 import { Resend } from "resend";
-import { assertAdmin } from "./auth.functions";
+import { assertAdmin } from "./server-auth";
 import { checkRateLimit, getClientIp } from "./server-auth";
 import crypto from "crypto";
 
@@ -97,7 +97,26 @@ export const createOrder = createServerFn({ method: "POST" })
         }).catch(console.error);
       }
 
-      return { success: true, orderCode, orderId };
+      let wompiCheckoutUrl: string | null = null;
+      const wompiPublicKey = process.env["WOMPI_PUBLIC_KEY"]?.trim();
+      const wompiIntegritySecret = process.env["WOMPI_INTEGRITY_SECRET"]?.trim();
+      if (data.paymentMethod === "wompi" && wompiPublicKey && wompiIntegritySecret && data.subtotal > 0) {
+        const amountInCents = Math.round(data.subtotal * 100);
+        const signature = crypto
+          .createHash("sha256")
+          .update(`${orderCode}${amountInCents}COP${wompiIntegritySecret}`)
+          .digest("hex");
+        const params = new URLSearchParams({
+          "public-key": wompiPublicKey,
+          currency: "COP",
+          "amount-in-cents": String(amountInCents),
+          reference: orderCode,
+          "signature:integrity": signature,
+        });
+        wompiCheckoutUrl = `https://checkout.wompi.co/p/?${params.toString()}`;
+      }
+
+      return { success: true, orderCode, orderId, wompiCheckoutUrl };
     } catch (error: any) {
       console.error("Order creation error:", error);
       throw new Error("Error guardando el pedido");

@@ -3,7 +3,7 @@ import { z } from "zod";
 import path from "path";
 import fs from "fs/promises";
 import { dbRun, dbAll, dbGet, dbLastId, getDb } from "./db";
-import { assertAdmin } from "./auth.functions";
+import { assertAdmin } from "./server-auth";
 import { checkRateLimit } from "./server-auth";
 
 // Esquema de producto

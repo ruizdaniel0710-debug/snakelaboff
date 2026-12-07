@@ -4,7 +4,7 @@ import path from "path";
 import fs from "fs/promises";
 import { dbRun, dbAll, dbGet } from "./db";
 import { Resend } from "resend";
-import { assertAdmin } from "./auth.functions";
+import { assertAdmin } from "./server-auth";
 import { checkRateLimit, getClientIp } from "./server-auth";
 
 const resend = process.env["RESEND_API_KEY"] ? new Resend(process.env["RESEND_API_KEY"]) : null;

@@ -94,21 +94,16 @@ function ProductPage() {
 
   const images = product.images || [product.image];
   const safeVariants = Array.isArray(product.variants) ? product.variants : [];
-  
-  let allImages: string[] = [];
-  if (safeVariants.length > 0) {
-    // If we have variants, only use variant images for the gallery to avoid duplicating the cover
-    allImages = safeVariants.filter(v => v.image).map(v => v.image);
-    // Fallback if no variant has an image
-    if (allImages.length === 0) {
-      allImages = [...images];
-    }
-  } else {
-    allImages = [...images];
-  }
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  const allImages: string[] = Array.from(
+    new Set([
+      ...images,
+      ...safeVariants.map((v: any) => v.image).filter(Boolean),
+    ])
+  );
 
   const galleryItems = allImages.map((img, i) => {
-    // Find if this image belongs to a variant
     const variant = safeVariants.find((v: any) => v.image === img);
     return {
       image: img,
@@ -117,16 +112,14 @@ function ProductPage() {
   });
 
   const handleHoverGallery = (index: number) => {
+    setHoveredIndex(index);
     const img = allImages[index];
     const variant = safeVariants.find((v: any) => v.image === img);
-    if (variant) {
-      setActiveVariant(variant);
-    } else {
-      setActiveVariant(null); // default
-    }
+    setActiveVariant(variant ?? null);
   };
 
   const handleLeaveGallery = () => {
+    setHoveredIndex(null);
     setActiveVariant(null);
   };
 
@@ -160,7 +153,7 @@ function ProductPage() {
             </div>
 
             {/* Accordion Gallery - only this product's images */}
-            <div className="relative cursor-zoom-in overflow-hidden rounded-xl bg-card/50">
+            <div className="relative cursor-zoom-in overflow-hidden rounded-xl bg-card/50" onMouseLeave={handleLeaveGallery}>
               <AccordionGallery
                 items={galleryItems}
                 defaultIndex={0}
@@ -183,9 +176,12 @@ function ProductPage() {
 
           {/* ======== RIGHT: Product Info ======== */}
           <div className="flex flex-col p-6 sm:p-10 lg:p-14">
-            <p className="eyebrow">Objeto / {product.slug}</p>
-            <h1 className="mt-4 font-display text-4xl font-bold uppercase leading-none sm:text-5xl lg:text-6xl">
-              {activeVariant ? activeVariant.name : product.name}
+            <p className="eyebrow">
+              Objeto / {product.slug}
+              {hoveredIndex !== null && galleryItems[hoveredIndex] ? ` · ${galleryItems[hoveredIndex].label}` : ""}
+            </p>
+            <h1 className="mt-4 font-display text-4xl font-bold uppercase leading-none sm:text-5xl lg:text-6xl transition-all">
+              {activeVariant?.name || product.name}
             </h1>
             
             {/* Price */}

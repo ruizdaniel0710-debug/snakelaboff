@@ -171,3 +171,9 @@ setInterval(() => {
     }
   }
 }, 5 * 60_000);
+
+export function assertAdmin(token: string | null | undefined): void {
+  if (!validateSession(token)) {
+    throw new Error("No autorizado. Inicia sesión.");
+  }
+}

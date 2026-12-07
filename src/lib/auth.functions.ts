@@ -49,13 +49,3 @@ export const logoutAdmin = createServerFn({ method: "POST" })
     serverLogout(data.token);
     return { success: true };
   });
-
-/**
- * Helper: assert that a token is valid, throw if not.
- * Use this inside any admin-only server function.
- */
-export function assertAdmin(token: string | null | undefined): void {
-  if (!validateSession(token)) {
-    throw new Error("No autorizado. Inicia sesión.");
-  }
-}
